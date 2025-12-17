@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  ctr-prediction-service:
+    build: .
+    image: ctr-predictor:v1
+    container_name: ctr_model_api
+    ports:
+      - "8000:8000"
+    environment:
+      - MODEL_ENV=production
+      - LOG_LEVEL=info
+    volumes:
+      # Mount models folder so you can hot-swap .pkl files without rebuilding (Dev only)
+      - ./models:/app/models
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/docs"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
